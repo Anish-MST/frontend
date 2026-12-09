@@ -140,12 +140,54 @@ export default function CandidateDetails({ candidate, onBack }) {
     } catch (err) { alert("Error triggering mail."); } 
     finally { setActionLoading(false); }
   };
+  const handleDeleteCandidate = async () => {
+  const confirmed = window.confirm(
+    `Are you sure you want to permanently delete ${candidate.name}? This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  setActionLoading(true);
+
+  try {
+    await axios.delete(`${API_URL}/candidates/${candidate.id}`);
+
+    alert('Candidate deleted successfully!');
+
+    window.location.reload();
+
+  } catch (error) {
+    console.error('Delete Candidate Error:', error);
+    alert(error.response?.data?.error || 'Failed to delete candidate.');
+  } finally {
+    setActionLoading(false);
+  }
+};
 
   return (
     <div className="card">
-      <div className="detail-header">
-        <button className="back-button" onClick={onBack}>← Back to Candidates</button>
-      </div>
+     <div className="detail-header">
+  <button className="back-button" onClick={onBack}>
+    ← Back to Candidates
+  </button>
+
+  <button
+    onClick={handleDeleteCandidate}
+    disabled={actionLoading}
+    style={{
+      backgroundColor: '#dc2626',
+      color: '#ffffff',
+      padding: '10px 18px',
+      border: 'none',
+      borderRadius: '6px',
+      cursor: actionLoading ? 'not-allowed' : 'pointer',
+      opacity: actionLoading ? 0.6 : 1,
+      fontWeight: '600'
+    }}
+  >
+    {actionLoading ? 'Deleting...' : '🗑 Delete Candidate'}
+  </button>
+</div>
 
       <div className="candidate-details">
         <div className="header-section">
